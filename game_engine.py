@@ -98,12 +98,12 @@ class Engine:
         if self.visited_layer[self.player[0]][self.player[1]] == 1:
             reward = -0.2
         if self.curr_steps > self.max_steps:
-            print("MAXIMUM STEPS REACHED")
+            # print("MAXIMUM STEPS REACHED")
             reward = -1.0
             done = True
 
         if self.player[0]==self.grid_num_size-2 and self.player[1]==self.player[0]:
-            print("Successfully completed")
+            # print("Successfully completed")
             reward = 25.0
             done=True
         return self.get_state(), reward, done
