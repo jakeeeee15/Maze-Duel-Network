@@ -5,15 +5,16 @@ import warnings
 warnings.filterwarnings('ignore')
 
 
-pygame.init()
 
 class Engine:
-    def __init__(self, height=800, width=800, grid_size=10, limit=20):
+    def __init__(self, height=800, width=800, grid_size=10, limit=9, model_playing=False):
         self.height = height
         self.width = width
         self.grid_size = grid_size
         self.grid_num_size = 2*self.grid_size + 1
-        self.screen = pygame.display.set_mode((self.height, self.width))
+        if not model_playing:
+            pygame.init()
+            self.screen = pygame.display.set_mode((self.height, self.width))
         self.clock = pygame.time.Clock()
         self.player = [1, 1]
         self.visited_layer = np.zeros((self.grid_num_size, self.grid_num_size))
@@ -21,6 +22,7 @@ class Engine:
         self.player_layer[self.player[0]][self.player[1]] = 1
         self.max_steps = limit * self.grid_size * self.grid_size
         self.curr_steps = 0
+        self.reset()
 
 
     def reset(self):
@@ -76,7 +78,7 @@ class Engine:
 
     def step(self, action):
         #0->left, 1->right, 2->up, 3->down, 4->nothing
-        reward = -0.1
+        reward = -0.05
         done = False
         if action !=4:
             self.curr_steps+=1
@@ -102,13 +104,22 @@ class Engine:
 
         if self.player[0]==self.grid_num_size-2 and self.player[1]==self.player[0]:
             print("Successfully completed")
-            reward = 15.0
+            reward = 25.0
             done=True
         return self.get_state(), reward, done
 
     def get_state(self):
         arr = np.stack([self.grid, self.player_layer, self.visited_layer], axis=0)
-        return arr
+        return arr.astype(np.float32)
+
+    def get_mask(self):
+        r, c = self.player
+        return np.array([
+            0 if self.grid[r, c - 1] == 0 else -1e9,
+            0 if self.grid[r, c + 1] == 0 else -1e9,
+            0 if self.grid[r - 1, c] == 0 else -1e9,
+            0 if self.grid[r + 1, c] == 0 else -1e9,
+        ], dtype=int)
 
 
 

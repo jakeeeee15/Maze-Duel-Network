@@ -1,6 +1,6 @@
 from torch import nn
 
-class MazeNetwork(nn.Module):
+class MazeDuellingNetwork(nn.Module):
     def __init__(self, grid_num_size=21, actions=4):
         super().__init__()
         self.shared_block = nn.Sequential(
@@ -39,3 +39,4 @@ class MazeNetwork(nn.Module):
 
         q_value = value + (adv - adv.mean(dim=1, keepdim=True))
         return q_value
+
