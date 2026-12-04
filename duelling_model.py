@@ -28,7 +28,7 @@ class MazeDuellingNetwork(nn.Module):
             nn.ReLU(),
             nn.Linear(256, 64),
             nn.ReLU(),
-            nn.Linear(64, 1)
+            nn.Linear(64, 4)
         )
 
     def forward(self, x):
