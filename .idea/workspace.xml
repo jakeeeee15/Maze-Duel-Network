@@ -6,9 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="0cf04c4e-480b-4786-a0e0-eec5358a77f5" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/game_engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/game_engine.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/model_play.py" beforeDir="false" afterPath="$PROJECT_DIR$/model_play.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/models/Best_player.pth" beforeDir="false" afterPath="$PROJECT_DIR$/models/Best_player.pth" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/Duelling_142000.pth" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/Duelling_2000.pth" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/train.py" beforeDir="false" afterPath="$PROJECT_DIR$/train.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />

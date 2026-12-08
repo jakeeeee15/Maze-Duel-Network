@@ -9,7 +9,7 @@ from game_engine import Engine
 def play_best_model(
     model_path: str = "models/Duelling_154000.pth",
     episodes: int = 10,
-    fps: int = 10,
+    fps: int = 20,
 ):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = MazeDuellingNetwork().to(device)
@@ -61,4 +61,4 @@ def play_best_model(
 
 
 if __name__ == "__main__":
-    play_best_model(model_path="models/Duelling_2000.pth")
+    play_best_model(model_path="models/Duelling_171000.pth")

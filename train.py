@@ -17,7 +17,7 @@ def make_replay_buffer(eng:Engine, pol_net:MazeDuellingNetwork, device, buffer:d
         if random.random() < epsilon:
             possibles = []
             for i in range(4):
-                if curr_mask[i] == 0:
+                if curr_mask[i] != -1e9:
                     possibles.append(i)
             policy_selected_action = random.choice(possibles)
         else:
@@ -138,7 +138,7 @@ if __name__ == '__main__':
     print("Training on " + device)
     policy_model = MazeDuellingNetwork().to(device)
     target_model = MazeDuellingNetwork().to(device)
-    policy_model.load_state_dict(torch.load(r"models/Duelling_142000.pth", map_location=device))
+    policy_model.load_state_dict(torch.load(r"models/Duelling_154000.pth", map_location=device))
     buffer = deque(maxlen=250000)
     target_model.load_state_dict(policy_model.state_dict())
 
@@ -150,8 +150,8 @@ if __name__ == '__main__':
     best_solve_rate = -1.0
     best_avg_steps = float("inf")
 
-    for step in range(142001, STEPS):
-        epsilon = max(0.05, 1.0 - step / 100000)
+    for step in range(154001, STEPS):
+        epsilon = max(0.05, 1.0 - step / 200000)
         start_time = time.time()
         buffer = make_replay_buffer(eng, policy_model, device, buffer, epsilon)
         for _ in range(8):
