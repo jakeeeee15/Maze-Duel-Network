@@ -7,7 +7,7 @@ warnings.filterwarnings('ignore')
 
 
 class Engine:
-    def __init__(self, height=800, width=800, grid_size=10, limit=9, model_playing=False):
+    def __init__(self, height=800, width=800, grid_size=10, limit=5, model_playing=False):
         self.height = height
         self.width = width
         self.grid_size = grid_size
@@ -17,21 +17,28 @@ class Engine:
             self.screen = pygame.display.set_mode((self.height, self.width))
         self.clock = pygame.time.Clock()
         self.player = [1, 1]
-        self.visited_layer = np.zeros((self.grid_num_size, self.grid_num_size))
+        self.visited_layer = np.zeros((self.grid_num_size, self.grid_num_size), dtype=np.int32)
         self.player_layer = np.zeros((self.grid_num_size, self.grid_num_size), dtype=int)
+        self.goal_layer = np.zeros((self.grid_num_size, self.grid_num_size), dtype=int)
+        self.goal_layer[self.grid_num_size-2][self.grid_num_size-2] = 1
         self.player_layer[self.player[0]][self.player[1]] = 1
         self.max_steps = limit * self.grid_size * self.grid_size
         self.curr_steps = 0
+        self.opposite = {0: 1, 1: 0, 2: 3, 3: 2}
         self.reset()
 
 
     def reset(self):
         self.get_new_array()
         self.player = [1, 1]
-        self.visited_layer = np.zeros((self.grid_num_size, self.grid_num_size))
+        self.visited_layer = np.zeros((self.grid_num_size, self.grid_num_size), dtype=np.int32)
         self.player_layer = np.zeros((self.grid_num_size, self.grid_num_size), dtype=int)
         self.player_layer[self.player[0]][self.player[1]] = 1
         self.curr_steps = 0
+        self.last_action = None
+        self.prev_position = None
+        self.prev_prev_pos = None
+
 
 
     def get_new_array(self):
@@ -68,7 +75,8 @@ class Engine:
                 if self.grid[i][j]==1:
                     box = pygame.Rect(j*self.square_edge, i*self.square_edge, self.square_edge, self.square_edge)
                     pygame.draw.rect(self.screen, (0, 0, 0), box)
-        player_box = pygame.Rect(self.player[1] * self.square_edge + self.square_edge/3, self.player[0]*self.square_edge + self.square_edge/3, self.square_edge/3, self.square_edge/3)
+        # player_box = pygame.Rect(self.player[1] * self.square_edge + self.square_edge/3, self.player[0]*self.square_edge + self.square_edge/3, self.square_edge/3, self.square_edge/3)
+        player_box = pygame.Rect(self.player[1]*self.square_edge, self.player[0]*self.square_edge, self.square_edge, self.square_edge)
         pygame.draw.rect(self.screen, '0xAA1122', player_box)
 
         goal_box = pygame.Rect(self.square_edge * (self.grid_num_size-2), self.square_edge * (self.grid_num_size-2), self.square_edge, self.square_edge)
@@ -84,7 +92,7 @@ class Engine:
             self.curr_steps+=1
         if action!=4:
             self.player_layer[self.player[0]][self.player[1]] = 0
-            self.visited_layer[self.player[0]][self.player[1]] = 1
+            self.visited_layer[self.player[0]][self.player[1]] += 1
         if action==0 and self.grid[self.player[0]][self.player[1]-1] == 0:
             self.player[1] -=1
         if action==1 and self.grid[self.player[0]][self.player[1]+1] == 0:
@@ -94,9 +102,13 @@ class Engine:
         if action==3 and self.grid[self.player[0]+1][self.player[1]] == 0:
             self.player[0]+=1
 
+        was_unvisited = self.visited_layer[self.player[0], self.player[1]] == 0
         self.player_layer[self.player[0]][self.player[1]] = 1
-        if self.visited_layer[self.player[0]][self.player[1]] == 1:
-            reward = -0.2
+        if self.visited_layer[self.player[0]][self.player[1]] != 0:
+            reward = -0.75 - (0.75 * (self.visited_layer[self.player[0]][self.player[1]] - 1))
+            reward = max(-4.0, reward)
+        if was_unvisited:
+            reward = +0.40
         if self.curr_steps > self.max_steps:
             # print("MAXIMUM STEPS REACHED")
             reward = -1.0
@@ -109,7 +121,8 @@ class Engine:
         return self.get_state(), reward, done
 
     def get_state(self):
-        arr = np.stack([self.grid, self.player_layer, self.visited_layer], axis=0)
+        visited_norm = np.clip(self.visited_layer / 10.0, 0.0, 1.0)
+        arr = np.stack([self.grid, self.player_layer, visited_norm, self.goal_layer], axis=0)
         return arr.astype(np.float32)
 
     def get_mask(self):

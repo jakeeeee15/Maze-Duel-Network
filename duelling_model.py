@@ -4,7 +4,7 @@ class MazeDuellingNetwork(nn.Module):
     def __init__(self, grid_num_size=21, actions=4):
         super().__init__()
         self.shared_block = nn.Sequential(
-            nn.Conv2d(3, 32, (3, 3), padding=1),
+            nn.Conv2d(4, 32, (3, 3), padding=1),
             nn.ReLU(),
             nn.Conv2d(32, 64, (3, 3), padding=1),
             nn.ReLU(),
