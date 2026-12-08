@@ -7,7 +7,7 @@ warnings.filterwarnings('ignore')
 
 
 class Engine:
-    def __init__(self, height=800, width=800, grid_size=10, limit=5, model_playing=False):
+    def __init__(self, height=800, width=800, grid_size=10, limit=4, model_playing=False):
         self.height = height
         self.width = width
         self.grid_size = grid_size
@@ -90,6 +90,8 @@ class Engine:
         done = False
         if action !=4:
             self.curr_steps+=1
+            self.prev_prev_pos = self.prev_position
+            self.prev_position = self.player
         if action!=4:
             self.player_layer[self.player[0]][self.player[1]] = 0
             self.visited_layer[self.player[0]][self.player[1]] += 1
@@ -118,6 +120,7 @@ class Engine:
             # print("Successfully completed")
             reward = 25.0
             done=True
+        self.last_action = action
         return self.get_state(), reward, done
 
     def get_state(self):
@@ -125,14 +128,44 @@ class Engine:
         arr = np.stack([self.grid, self.player_layer, visited_norm, self.goal_layer], axis=0)
         return arr.astype(np.float32)
 
+
+    def get_next_pos(self, action):
+        #0->left, 1->right, 2->up, 3->down, 4->nothing
+        next = self.player
+        if action==0 and self.grid[self.player[0]][self.player[1]-1] == 0:
+            next[1] -=1
+        if action==1 and self.grid[self.player[0]][self.player[1]+1] == 0:
+            next[1]+=1
+        if action==2 and self.grid[self.player[0]-1][self.player[1]] == 0:
+            next[0]-=1
+        if action==3 and self.grid[self.player[0]+1][self.player[1]] == 0:
+            next[0]+=1
+
+        return next
+
     def get_mask(self):
         r, c = self.player
-        return np.array([
+        ans = np.array([
             0 if self.grid[r, c - 1] == 0 else -1e9,
             0 if self.grid[r, c + 1] == 0 else -1e9,
             0 if self.grid[r - 1, c] == 0 else -1e9,
             0 if self.grid[r + 1, c] == 0 else -1e9,
         ], dtype=int)
+
+        possibles = (ans==0).sum()
+        if possibles > 1:
+            ans[self.opposite[self.last_action]] = -1e9
+
+        possibles = (ans==0).sum()
+        if possibles > 1:
+            for i in range(4):
+                if ans[i] == 0:
+                    next_pos = self.get_next_pos(i)
+                    if self.visited_layer[next_pos[0]][next_pos[1]] >= 1:
+                        ans[i] = -1000 * self.visited_layer[next_pos[0]][next_pos[1]]
+
+        return ans
+
 
 
 

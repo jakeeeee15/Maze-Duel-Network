@@ -5,12 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0cf04c4e-480b-4786-a0e0-eec5358a77f5" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/duelling_model.py" beforeDir="false" afterPath="$PROJECT_DIR$/duelling_model.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/game_engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/game_engine.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/Best_player.pth" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/Duelling_0.pth" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/model_play.py" beforeDir="false" afterPath="$PROJECT_DIR$/model_play.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/Best_player.pth" beforeDir="false" afterPath="$PROJECT_DIR$/models/Best_player.pth" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/train.py" beforeDir="false" afterPath="$PROJECT_DIR$/train.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -47,7 +45,7 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.IDE.editor.colors&quot;
   }
 }</component>
-  <component name="RunManager" selected="Python.train">
+  <component name="RunManager" selected="Python.model_play">
     <configuration name="game_engine" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -129,8 +127,8 @@
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.train" />
         <item itemvalue="Python.model_play" />
+        <item itemvalue="Python.train" />
       </list>
     </recent_temporary>
   </component>

@@ -96,39 +96,39 @@ def update_weights(policy_net:MazeDuellingNetwork, target_net:MazeDuellingNetwor
     return loss.item()
 
 
-def eval_solve_rate(
-    pol_net: MazeDuellingNetwork, device, episodes: int = 20
-) -> float:
-  env = Engine(grid_size=10, limit=5, model_playing=True)
-  solved = 0
-  pol_net.eval()
-  with torch.no_grad():
-    for _ in range(episodes):
-      env.reset()
-      state = env.get_state()
-      done = False
-      while not done:
-        mask = env.get_mask()
-        if random.random() < 0.02:
-          open_actions = [i for i in range(4) if mask[i] == 0]
-          action = random.choice(open_actions)
-        else:
-          s_t = (
-              torch.from_numpy(state)
-              .unsqueeze(0)
-              .to(device=device, dtype=torch.float32)
-          )
-          m_t = torch.from_numpy(mask).to(
-              device=device, dtype=torch.float32
-          )
-          action = int((pol_net(s_t) + m_t).argmax(dim=1).item())
-        state, reward, done = env.step(action)
-        if done and reward > 0:
-          solved += 1
-  pol_net.train()
-  return solved / episodes
+def evaluate_policy(pol_net: MazeDuellingNetwork, device, episodes: int = 20, jitter_std: float = 0.02):
+    env = Engine(grid_size=10, limit=5, model_playing=True)
+    solved_count = 0
+    total_steps_all = []
+    solved_steps = []
 
+    pol_net.eval()
+    with torch.no_grad():
+        for _ in range(episodes):
+            env.reset()
+            state = env.get_state()
+            done = False
+            steps = 0
 
+            while not done:
+                mask = env.get_mask()
+                s_t = torch.from_numpy(state).unsqueeze(0).to(device=device, dtype=torch.float32)
+                m_t = torch.from_numpy(mask).unsqueeze(0).to(device=device, dtype=torch.float32)
+                q_vals = pol_net(s_t) + m_t + torch.randn_like(pol_net(s_t)) * jitter_std
+                action = int(q_vals.argmax(dim=1).item())
+
+                state, reward, done = env.step(action)
+                steps += 1
+                if done and reward > 0:
+                    solved_count += 1
+                    solved_steps.append(steps)
+
+            total_steps_all.append(steps)
+
+    pol_net.train()
+    solve_rate = solved_count / episodes
+    avg_steps = sum(solved_steps) / len(solved_steps) if solved_steps else sum(total_steps_all) / len(total_steps_all)
+    return solve_rate, avg_steps
 
 
 if __name__ == '__main__':
@@ -138,35 +138,30 @@ if __name__ == '__main__':
     print("Training on " + device)
     policy_model = MazeDuellingNetwork().to(device)
     target_model = MazeDuellingNetwork().to(device)
-    policy_model.load_state_dict(torch.load(r"models/Duelling_142000.pth"))
+    policy_model.load_state_dict(torch.load(r"models/Duelling_142000.pth", map_location=device))
     buffer = deque(maxlen=250000)
     target_model.load_state_dict(policy_model.state_dict())
 
     STEPS = 2000000
     MODEL_FOLDER = "models"
-    if not os.path.isdir(MODEL_FOLDER):
-        print("Making the Models folder")
-        os.makedirs(MODEL_FOLDER)
+    Path(MODEL_FOLDER).mkdir(parents=True, exist_ok=True)
 
     opt = torch.optim.Adam(params=policy_model.parameters(), lr=0.00003)
-    best_solve_rate = 0.0
+    best_solve_rate = -1.0
+    best_avg_steps = float("inf")
 
     for step in range(142001, STEPS):
         epsilon = max(0.05, 1.0 - step / 100000)
-        if step > 140000:
-            epsilon=0.0
         start_time = time.time()
         buffer = make_replay_buffer(eng, policy_model, device, buffer, epsilon)
         for _ in range(8):
             loss = update_weights(policy_model, target_model, buffer, opt, device)
 
-        if step%500 == 0:
+        if step % 500 == 0:
             target_model.load_state_dict(policy_model.state_dict())
 
-        if step%1000 == 0:
-            path = Path(f"{MODEL_FOLDER}/Duelling_{step}.pth")
-            torch.save(policy_model.state_dict(), path)
-
+        if step % 1000 == 0:
+            torch.save(policy_model.state_dict(), Path(f"{MODEL_FOLDER}/Duelling_{step}.pth"))
 
         if step % 50 == 0:
             elapsed = time.time() - start_time
@@ -174,10 +169,15 @@ if __name__ == '__main__':
             print(f"iter={step} eps={epsilon:.3f} loss={loss_val} dt={elapsed:.3f}s")
 
         if step > 0 and step % 2000 == 0:
-            solve_rate = eval_solve_rate(policy_model, device, episodes=20)
-            print(f"Checking progress. Solve rate = {solve_rate}")
-            if solve_rate >= best_solve_rate:
+            solve_rate, avg_steps = evaluate_policy(policy_model, device, episodes=20, jitter_std=0.02)
+            improved = (solve_rate > best_solve_rate) or (
+                solve_rate == best_solve_rate and avg_steps < best_avg_steps
+            )
+            if improved:
                 best_solve_rate = solve_rate
-                torch.save(policy_model.state_dict(), f"{MODEL_FOLDER}/Best_player.pth")
-                print(f"eval_iter={step} solve_rate={solve_rate:.2f} best={best_solve_rate:.2f}")
-
+                best_avg_steps = avg_steps
+                torch.save(policy_model.state_dict(), Path(f"{MODEL_FOLDER}/Best_player.pth"))
+            print(
+                f"eval_iter={step} solve={solve_rate:.2f} avg_steps={avg_steps:.1f} "
+                f"best_solve={best_solve_rate:.2f} best_steps={best_avg_steps:.1f}"
+            )

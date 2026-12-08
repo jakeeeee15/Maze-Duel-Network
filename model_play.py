@@ -7,7 +7,7 @@ from game_engine import Engine
 
 
 def play_best_model(
-    model_path: str = "models/Duelling_141000.pth",
+    model_path: str = "models/Duelling_154000.pth",
     episodes: int = 10,
     fps: int = 10,
 ):
